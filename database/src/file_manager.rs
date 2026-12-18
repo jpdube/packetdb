@@ -1,7 +1,7 @@
 use anyhow::Result;
-use filetime::FileTime;
 use std::fs;
 use std::path::Path;
+use std::time::UNIX_EPOCH;
 
 use dblib::config::CONFIG;
 
@@ -65,15 +65,21 @@ pub fn proto_index_list() -> Vec<String> {
         .map(|r| r.unwrap())
         .collect();
     paths.sort_by_key(|dir| {
-        FileTime::from_creation_time(&dir.metadata().unwrap())
+        std::fs::Metadata::created(&dir.metadata().unwrap())
             .unwrap()
-            .nanoseconds()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
     });
     for path in paths {
         println!(
             "Name: {} -> {:?}",
             path.path().display(),
-            FileTime::from_last_modification_time(&path.metadata().unwrap()).nanoseconds()
+            std::fs::Metadata::created(&path.metadata().unwrap())
+                .unwrap()
+                .duration_since(UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
         );
         result.push(path.file_name().into_string().unwrap());
     }
