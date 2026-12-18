@@ -10,7 +10,6 @@ const ETHER_8021Q: u16 = 0x8100;
 
 #[derive(Debug)]
 pub struct EtherFrame<'a> {
-    // raw_packet: &'a [u8],
     raw_packet: &'a [u8],
 }
 
